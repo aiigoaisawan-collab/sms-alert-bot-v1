@@ -1,0 +1,79 @@
+{\rtf1\ansi\ansicpg874\cocoartf2761
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import os\
+import json\
+import requests\
+from http.server import BaseHTTPRequestHandler\
+from google import genai\
+\
+# \uc0\u3629 \u3656 \u3634 \u3609 \u3588 \u3656 \u3634 \u3592 \u3634 \u3585  Environment Variables \u3610 \u3609  Vercel \u3648 \u3614 \u3639 \u3656 \u3629 \u3588 \u3623 \u3634 \u3617 \u3611 \u3621 \u3629 \u3604 \u3616 \u3633 \u3618 \
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")\
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")\
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")\
+\
+client = genai.Client(api_key=GEMINI_API_KEY)\
+\
+def send_telegram(text: str):\
+    url = f"https://api.telegram.org/bot\{TELEGRAM_BOT_TOKEN\}/sendMessage"\
+    payload = \{\
+        "chat_id": TELEGRAM_CHAT_ID,\
+        "text": text,\
+        "parse_mode": "Markdown"\
+    \}\
+    requests.post(url, json=payload)\
+\
+class handler(BaseHTTPRequestHandler):\
+    def do_POST(self):\
+        content_length = int(self.headers['Content-Length'])\
+        post_data = self.rfile.read(content_length)\
+        \
+        try:\
+            data = json.loads(post_data.decode('utf-8'))\
+            \
+            symbol = data.get("symbol", "XAUUSD")\
+            timeframe = data.get("timeframe", "M5")\
+            action = data.get("action", "CHoCH")\
+            price = data.get("price", 0.0)\
+            zone_info = data.get("zone", "")\
+            \
+            prompt = f"""\
+\uc0\u3588 \u3640 \u3603 \u3588 \u3639 \u3629 \u3609 \u3633 \u3585 \u3623 \u3636 \u3648 \u3588 \u3619 \u3634 \u3632 \u3627 \u3660 \u3648 \u3607 \u3619 \u3604 \u3617 \u3639 \u3629 \u3629 \u3634 \u3594 \u3637 \u3614 \u3605 \u3634 \u3617 \u3627 \u3621 \u3633 \u3585  Smart Money Concepts (SMC)\
+\
+\uc0\u3586 \u3657 \u3629 \u3617 \u3641 \u3621 \u3626 \u3606 \u3634 \u3609 \u3585 \u3634 \u3619 \u3603 \u3660 \u3585 \u3619 \u3634 \u3615 \u3611 \u3633 \u3592 \u3592 \u3640 \u3610 \u3633 \u3609 :\
+- \uc0\u3626 \u3636 \u3609 \u3607 \u3619 \u3633 \u3614 \u3618 \u3660 : \{symbol\} (Timeframe: \{timeframe\})\
+- \uc0\u3626 \u3633 \u3597 \u3597 \u3634 \u3603 \u3607 \u3637 \u3656 \u3648 \u3585 \u3636 \u3604 \u3586 \u3638 \u3657 \u3609 : \{action\} \u3607 \u3637 \u3656 \u3619 \u3634 \u3588 \u3634  \{price\}\
+- \uc0\u3610 \u3619 \u3636 \u3648 \u3623 \u3603 \u3650 \u3595 \u3609 \u3626 \u3635 \u3588 \u3633 \u3597 : \{zone_info\}\
+\
+\uc0\u3648 \u3591 \u3639 \u3656 \u3629 \u3609 \u3652 \u3586 \u3610 \u3633 \u3597 \u3594 \u3637 \u3649 \u3621 \u3632 \u3585 \u3634 \u3619 \u3610 \u3619 \u3636 \u3627 \u3634 \u3619 \u3588 \u3623 \u3634 \u3617 \u3648 \u3626 \u3637 \u3656 \u3618 \u3591 \u3586 \u3629 \u3591 \u3612 \u3641 \u3657 \u3648 \u3607 \u3619 \u3604 :\
+- \uc0\u3611 \u3619 \u3632 \u3648 \u3616 \u3607 \u3614 \u3629 \u3619 \u3660 \u3605 : Cent (\u3586 \u3609 \u3634 \u3604 \u3614 \u3629 \u3619 \u3660 \u3605  50,000 USC)\
+- \uc0\u3585 \u3635 \u3627 \u3609 \u3604 \u3588 \u3623 \u3634 \u3617 \u3648 \u3626 \u3637 \u3656 \u3618 \u3591 \u3626 \u3641 \u3591 \u3626 \u3640 \u3604  (Risk per trade): \u3652 \u3617 \u3656 \u3648 \u3585 \u3636 \u3609  0.5% \u3606 \u3638 \u3591  1% (\u3648 \u3626 \u3637 \u3618 \u3652 \u3617 \u3656 \u3648 \u3585 \u3636 \u3609  250 - 500 USC)\
+- \uc0\u3605 \u3657 \u3629 \u3591 \u3585 \u3634 \u3619  Risk-to-Reward Ratio (R:R): 1:3 \u3586 \u3638 \u3657 \u3609 \u3652 \u3611 \
+\
+\uc0\u3650 \u3611 \u3619 \u3604 \u3626 \u3619 \u3640 \u3611 \u3649 \u3621 \u3632 \u3623 \u3636 \u3648 \u3588 \u3619 \u3634 \u3632 \u3627 \u3660 \u3629 \u3629 \u3585 \u3617 \u3634 \u3648 \u3611 \u3655 \u3609 \u3586 \u3657 \u3629 \u3588 \u3623 \u3634 \u3617 \u3626 \u3633 \u3657 \u3609 \u3585 \u3619 \u3632 \u3594 \u3633 \u3610 \u3626 \u3635 \u3627 \u3619 \u3633 \u3610  Telegram \u3604 \u3633 \u3591 \u3609 \u3637 \u3657 :\
+1. \uc0\u55357 \u56522  **SMC Context**: \u3626 \u3619 \u3640 \u3611 \u3626 \u3616 \u3634 \u3623 \u3632 \u3605 \u3621 \u3634 \u3604 \u3618 \u3656 \u3629 \u3618 \
+2. \uc0\u55356 \u57263  **Trade Setup**: Side (BUY/SELL), Entry Zone, SL (\u3619 \u3632 \u3610 \u3640 \u3619 \u3632 \u3618 \u3632 \u3592 \u3640 \u3604 ), TP1/TP2\
+3. \uc0\u55357 \u57057 \u65039  **Risk & Lot Size Calculation**: \u3588 \u3635 \u3609 \u3623 \u3603  Lot Size (Cent Lot) \u3649 \u3621 \u3632 \u3626 \u3619 \u3640 \u3611 \u3588 \u3656 \u3634  R:R\
+"""\
+\
+            response = client.models.generate_content(\
+                model='gemini-2.5-flash',\
+                contents=prompt,\
+            )\
+            \
+            telegram_msg = f"\uc0\u55357 \u57000  **SMC ALERT: \{symbol\} (\{timeframe\})** \u55357 \u57000 \\n\\n\{response.text\}"\
+            send_telegram(telegram_msg)\
+            \
+            self.send_response(200)\
+            self.send_header('Content-type', 'application/json')\
+            self.end_headers()\
+            self.wfile.write(json.dumps(\{"status": "success"\}).encode('utf-8'))\
+            \
+        except Exception as e:\
+            self.send_response(500)\
+            self.end_headers()\
+            self.wfile.write(json.dumps(\{"error": str(e)\}).encode('utf-8'))}
